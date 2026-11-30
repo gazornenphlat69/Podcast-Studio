@@ -25,6 +25,10 @@ MAX_ATTEMPTS = 3
 
 def load_queue():
     items = []
+    if not os.path.exists(QUEUE):
+        # First run: nothing queued yet is not an error.
+        print("[info] no queue.csv yet – nothing due. Copy queue.csv.example to queue.csv and add a row.")
+        return items
     with open(QUEUE, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if not row.get("id"):

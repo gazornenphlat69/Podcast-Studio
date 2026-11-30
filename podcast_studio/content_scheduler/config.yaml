@@ -18,6 +18,8 @@ app:
   data_file: data.json
   inbox_folder: inbox          # finished episodes from podcast_pipeline land here and get queued automatically
   secrets_file: secrets.yaml
+  # api_token: ""              # if host is 0.0.0.0, set a long random value here (or in secrets.yaml)
+                               # so other machines must send it as X-API-Token on /api/ calls
   open_browser_on_start: false  # tray.py: open the GUI automatically when it starts
 
 backup:

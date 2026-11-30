@@ -16,7 +16,7 @@ import os
 import requests
 
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent / "common"))
-from utils import load_config
+from utils import _google_key_from, load_config
 
 
 def main():
@@ -27,7 +27,7 @@ def main():
 
     config = load_config(args.config)
     g = config["google_tts"]
-    api_key = g.get("api_key") or os.environ.get(g.get("api_key_env", "GOOGLE_TTS_API_KEY"))
+    api_key = _google_key_from(g)
     if not api_key:
         raise SystemExit("Set google_tts.api_key in config.json or the GOOGLE_TTS_API_KEY env var first.")
 

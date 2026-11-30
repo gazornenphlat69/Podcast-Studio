@@ -30,7 +30,7 @@ Config changes are picked up within a minute; no restart needed.
 - **Queue**: add upcoming titles to a series. On posting day the reminder names the next one. Click **Mark next as posted** after you publish – it moves to Past Posts, becomes "last uploaded" and bumps the episode number.
 - **Post text by site**: each site tab shows the rendered title and description (with that site's hashtags) and Copy buttons. A ⚠ means it's over that site's `max_length`.
 - **Content needed by**: worked out from the queue automatically (the first posting date with nothing queued). Set a date yourself to override it; clear the field to go back to automatic.
-- **Reminders**: Done / Snooze buttons in the GUI. To get Snooze/Done buttons on your phone (ntfy) and in reminder emails, set `app.host: 0.0.0.0` and `app.public_url` to this computer's address, e.g. `http://192.168.1.50:5050`. (Only do that on a home network you trust – the app has no login.)
+- **Reminders**: Done / Snooze buttons in the GUI. To get Snooze/Done buttons on your phone (ntfy) and in reminder emails, set `app.host: 0.0.0.0` and `app.public_url` to this computer's address, e.g. `http://192.168.1.50:5050`. (Only do that on a home network you trust – the app has no login. The GUI pages are open to anyone on that network; the one thing you can lock is the `/api/` calls: set `app.api_token` in `secrets.yaml` and send it as an `X-API-Token` header from other machines.)
 - **Articles**: add/edit/delete in the GUI. **Email…** schedules a send; **Preview the email** shows the HTML version.
 
 ## Templates

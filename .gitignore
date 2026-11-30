@@ -79,3 +79,12 @@ Thumbs.db
 desktop.ini
 .DS_Store
 ~$*.docx
+
+# social-scheduler runtime files: OAuth tokens and local state, never commit
+social-scheduler/client_secret.json
+social-scheduler/youtube_token.json
+social-scheduler/queue.csv
+social-scheduler/post_log.json
+social-scheduler/post_log.json.tmp
+social-scheduler/manual_uploads.md
+social-scheduler/scheduler.log

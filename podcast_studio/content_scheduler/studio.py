@@ -325,9 +325,15 @@ def upload():
     return jsonify(ok=True)
 
 
+# Config and state files may hold API keys or run state; the file endpoint never serves them.
+_NO_SERVE_NAMES = {"config.json", "sequence.json", "progress.json"}
+
+
 @bp.route("/api/studio/file")
 def file():
     p = safe_path(request.args.get("path", ""))
+    if p.name.lower() in _NO_SERVE_NAMES or p.suffix.lower() in (".env", ".yaml", ".yml"):
+        abort(403)
     if not p.is_file():
         abort(404)
     return send_file(p, conditional=True)

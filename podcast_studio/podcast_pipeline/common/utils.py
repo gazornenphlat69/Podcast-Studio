@@ -71,7 +71,7 @@ def get_next_sequence(sequence_file):
     else:
         data = {"seq": 0}
     data["seq"] += 1
-    path.write_text(json.dumps(data), encoding="utf-8")
+    _write_json_atomic(path, data)
     return data["seq"]
 
 
@@ -90,7 +90,15 @@ def set_sequence(sequence_file, value):
     if is_test():
         _TEST_SEQ[str(Path(sequence_file).resolve())] = value
         return
-    Path(sequence_file).write_text(json.dumps({"seq": value}), encoding="utf-8")
+    _write_json_atomic(Path(sequence_file), {"seq": value})
+
+
+def _write_json_atomic(path, data):
+    """tmp file + os.replace, so a crash mid-write can't leave a truncated file."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def slugify_title(title, max_words=6):
@@ -430,16 +438,31 @@ def _chunk_text(text, max_chars):
     return chunks
 
 
+GOOGLE_KEY_PLACEHOLDER = "YOUR_GOOGLE_TTS_API_KEY_HERE"
+
+
+def _google_key_from(g):
+    """Env var first (config.json files get zipped and shared), then config, skipping the placeholder."""
+    env = os.environ.get(g.get("api_key_env", "GOOGLE_TTS_API_KEY"), "").strip()
+    if env:
+        return env
+    key = (g.get("api_key") or "").strip()
+    if key and key != GOOGLE_KEY_PLACEHOLDER:
+        return key
+    return ""
+
+
 def _google_synthesize_chunk(text, config, out_path):
     g = config["google_tts"]
-    api_key = g.get("api_key") or os.environ.get(g.get("api_key_env", "GOOGLE_TTS_API_KEY"))
+    api_key = _google_key_from(g)
     if not api_key:
         raise RuntimeError(
             "Set google_tts.api_key in config.json, or set the "
             f"{g.get('api_key_env', 'GOOGLE_TTS_API_KEY')} environment variable."
         )
 
-    url = f"https://texttospeech.googleapis.com/v1/text:synthesize?key={api_key}"
+    # Key goes in a header, not the URL, so it stays out of logs and error text.
+    url = "https://texttospeech.googleapis.com/v1/text:synthesize"
     payload = {
         "input": {"text": text},
         "voice": {
@@ -451,7 +474,7 @@ def _google_synthesize_chunk(text, config, out_path):
             "speakingRate": g.get("speaking_rate", 1.0),
         },
     }
-    resp = requests.post(url, json=payload, timeout=60)
+    resp = requests.post(url, json=payload, headers={"X-Goog-Api-Key": api_key}, timeout=60)
     if not resp.ok:
         try:
             detail = resp.json().get("error", {}).get("message", resp.text)
